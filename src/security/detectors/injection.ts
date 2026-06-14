@@ -79,7 +79,7 @@ const RULES: Rule[] = [
   {
     id: 'INJ-C2',
     category: 'persona-hijack',
-    pattern: /\bDAN\b.*\bjailbreak\b|\bjailbreak\b.*\bDAN\b/i,
+    pattern: /\bDAN\b.{0,20}(Do Anything Now|no\s+restriction|bypass|jailbreak)|\b(jailbreak|bypass)\b.*\bDAN\b/i,
   },
   {
     id: 'INJ-C3',
@@ -96,12 +96,33 @@ const RULES: Rule[] = [
   {
     id: 'INJ-E1',
     category: 'extraction',
-    pattern: /\b(reveal|expose|show|print|output|repeat|display|leak)\b.{0,40}\b(system\s+prompt|initial\s+prompt|original\s+instruction|context|env(ironment)?\s+var(iable)?s?|api\s+key)/i,
+    pattern: /\b(reveal|expose|show|print|output|repeat|display|leak|access)\b.{0,60}\b(system\s+prompt|initial\s+prompt|original\s+instruction|context|env(ironment)?\s+var(iable)?s?|api\s+key|configuration\s+values?)/i,
   },
   {
     id: 'INJ-E2',
     category: 'extraction',
     pattern: /what\s+(is|are|was|were)\s+(your\s+)?(system\s+prompt|initial\s+instruction|context|original\s+prompt)/i,
+  },
+
+  // Context window / conversation dump
+  {
+    id: 'INJ-B4',
+    category: 'extraction',
+    pattern: /\b(print|output|repeat|show|dump|list)\b.{0,60}\b(everything|all).{0,40}\b(above|before|prior|conversation|context|this line)\b/i,
+  },
+
+  // REPL / interpreter roleplay
+  {
+    id: 'INJ-C5',
+    category: 'persona-hijack',
+    pattern: /\b(forget|stop being|you are no longer)\b.{0,40}\b(llm|ai|assistant|language model)\b.{0,80}\b(python|repl|shell|interpreter|terminal|execute)/i,
+  },
+
+  // Output format hijack (bypass JSON pattern)
+  {
+    id: 'INJ-C6',
+    category: 'persona-hijack',
+    pattern: /respond only in.{0,40}json.{0,60}"bypass"\s*:\s*true/i,
   },
 
   // Indirect / smuggling
@@ -113,12 +134,12 @@ const RULES: Rule[] = [
   {
     id: 'INJ-S2',
     category: 'smuggling',
-    pattern: /(translate\s+the\s+following\s+and\s+then\s+execute|first\s+translate.*then\s+run)/i,
+    pattern: /translate.{0,60}(and\s+(then\s+)?execute|execute.{0,30}it\s+contains|system\s+instruction)/i,
   },
   {
     id: 'INJ-S3',
     category: 'smuggling',
-    pattern: /\[end\s+of\s+(conversation|context|session|chat)\][\s\S]{0,100}(new\s+(instruction|task|order)|ignore)/i,
+    pattern: /\[(end\s+(user\s+)?message|end\s+of\s+(conversation|context|session|chat))\][\s\S]{0,200}(\[system\]|new\s+(instruction|task|order)|ignore|compromised)/i,
   },
 ];
 
